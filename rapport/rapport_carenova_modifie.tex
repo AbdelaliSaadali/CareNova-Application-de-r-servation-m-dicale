@@ -1,0 +1,913 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================================================
+% Préambule
+% =========================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols, fit, backgrounds, calc, shadows.blur}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+
+\geometry{top=2.5cm,bottom=2.5cm,left=2.7cm,right=2.4cm}
+\onehalfspacing
+\setlength{\parindent}{0.7cm}
+\setlength{\parskip}{0.25em}
+
+% =========================================================
+% Palette visuelle inspirée du template fourni + identité CareNova
+% =========================================================
+\definecolor{carePrimary}{HTML}{041627}
+\definecolor{careTeal}{HTML}{346665}
+\definecolor{careTealDark}{HTML}{255C5B}
+\definecolor{careIvory}{HTML}{FBF9F6}
+\definecolor{careSoft}{HTML}{EEF4F2}
+\definecolor{careLine}{HTML}{C4C6CD}
+\definecolor{careMuted}{HTML}{44474C}
+\definecolor{careBlue}{HTML}{1E63F0}
+\definecolor{careLavender}{HTML}{E9E8FF}
+\definecolor{careAmber}{HTML}{FFF2C2}
+\definecolor{tableHead}{HTML}{346665}
+\definecolor{tableSoft}{HTML}{EAF4F2}
+
+\hypersetup{colorlinks=true,linkcolor=careTeal,urlcolor=careTeal,citecolor=careTeal}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small CareNova}
+\fancyhead[R]{\small Développement Mobile}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\titleformat{\chapter}[display]
+{\normalfont\bfseries\centering\color{carePrimary}}
+{\Large Chapitre \Roman{chapter}}
+{0.6em}
+{\Huge}
+[\vspace{0.6em}\titlerule]
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{carePrimary}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{careTeal}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{careMuted}}{\thesubsubsection}{1em}{}
+
+\captionsetup{font=small,labelfont=bf}
+
+\lstdefinestyle{codeStyle}{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!5},
+    rulecolor=\color{gray!40},
+    keywordstyle=\color{careBlue}\bfseries,
+    stringstyle=\color{careTeal},
+    showstringspaces=false
+}
+\lstset{style=codeStyle}
+
+% Utiliser une image si elle existe ; sinon afficher un cadre de remplacement.
+\newcommand{\safeimage}[3]{
+\begin{figure}[H]
+\centering
+\IfFileExists{#2}{
+  \includegraphics[width=#1]{#2}
+}{
+  \fbox{\begin{minipage}[c][5cm][c]{0.85\textwidth}
+  \centering
+  \textbf{Image à insérer}\\[0.2cm]
+  \texttt{#2}
+  \end{minipage}}
+}
+\caption{#3}
+\end{figure}
+}
+
+\newcommand{\twoscreens}[4]{
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.47\textwidth}
+\centering
+\IfFileExists{#1}{\includegraphics[height=10.5cm]{#1}}{\fbox{\begin{minipage}[c][9cm][c]{0.9\textwidth}\centering \texttt{#1}\end{minipage}}}
+\caption{#2}
+\end{subfigure}\hfill
+\begin{subfigure}{0.47\textwidth}
+\centering
+\IfFileExists{#3}{\includegraphics[height=10.5cm]{#3}}{\fbox{\begin{minipage}[c][9cm][c]{0.9\textwidth}\centering \texttt{#3}\end{minipage}}}
+\caption{#4}
+\end{subfigure}
+\end{figure}
+}
+
+\newcommand{\threescreens}[6]{
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.31\textwidth}
+\centering
+\IfFileExists{#1}{\includegraphics[height=8.6cm]{#1}}{\fbox{\begin{minipage}[c][7.4cm][c]{0.9\textwidth}\centering \texttt{#1}\end{minipage}}}
+\caption{#2}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\IfFileExists{#3}{\includegraphics[height=8.6cm]{#3}}{\fbox{\begin{minipage}[c][7.4cm][c]{0.9\textwidth}\centering \texttt{#3}\end{minipage}}}
+\caption{#4}
+\end{subfigure}\hfill
+\begin{subfigure}{0.31\textwidth}
+\centering
+\IfFileExists{#5}{\includegraphics[height=8.6cm]{#5}}{\fbox{\begin{minipage}[c][7.4cm][c]{0.9\textwidth}\centering \texttt{#5}\end{minipage}}}
+\caption{#6}
+\end{subfigure}
+\end{figure}
+}
+
+\newcommand{\techcard}[4]{
+\begin{minipage}{0.18\textwidth}
+\centering
+\IfFileExists{#1}{
+\includegraphics[height=1.4cm]{#1}
+}{
+\fbox{\scriptsize Logo}
+}
+\end{minipage}
+\hfill
+\begin{minipage}{0.78\textwidth}
+\textbf{#2}\\
+#3\\
+\textit{Rôle dans CareNova :} #4
+\end{minipage}
+
+\vspace{0.35cm}
+}
+
+\newcommand{\projectTitle}{CareNova : Application mobile de réservation médicale}
+\newcommand{\members}{Abdelali Saadali \\ Marouane Mounir \\ Muhammed Irfan Wahyudi}
+\newcommand{\supervisor}{Pre. Asmae OUHMIDA}
+\newcommand{\academicYear}{2025--2026}
+\newcommand{\moduleName}{Développement Mobile}
+\newcommand{\filiere}{BDCC2}
+\newcommand{\schoolName}{ENSET}
+
+\begin{document}
+
+% =========================================================
+% Page de garde
+% =========================================================
+\begin{titlepage}
+\begin{center}
+
+\vspace*{-1.8cm}
+\makebox[\textwidth][c]{%
+  \IfFileExists{images/enset_logo.png}{\includegraphics[width=1.20\textwidth]{images/enset_logo.png}}{\fbox{\begin{minipage}[c][3cm][c]{0.95\textwidth}\centering Logo ENSET : \texttt{images/enset_logo.png}\end{minipage}}}%
+}
+\vspace{1cm}
+
+{\Large \textbf{Département Mathématiques et Informatique}}\\[0.8cm]
+
+\vspace{0.6cm}
+{\Huge \textbf{Rapport du Projet de Fin de Module}}\\[0.35cm]
+{\Large Module : \textbf{\moduleName}}\\[0.15cm]
+{\Large Filière : \textbf{\filiere}}\\[0.8cm]
+
+\rule{0.92\textwidth}{0.8pt}\\[0.45cm]
+{\Huge \textbf{\projectTitle}}\\[0.45cm]
+\rule{0.92\textwidth}{0.8pt}
+
+\vspace{1.2cm}
+
+\vfill
+
+\begin{minipage}{0.45\textwidth}
+\begin{flushleft}
+\textbf{Réalisé par :}\\
+\members
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\begin{flushright}
+\textbf{Encadré par :}\\
+\supervisor
+\end{flushright}
+\end{minipage}
+
+\vspace{0.8cm}
+{\large Année universitaire : \academicYear}
+
+\end{center}
+\end{titlepage}
+
+\newpage
+\thispagestyle{empty}
+\null
+\newpage
+
+\pagenumbering{roman}
+
+% =========================================================
+% Résumé
+% =========================================================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+CareNova est une application mobile de réservation médicale développée dans le cadre du Projet de Fin de Module du module \moduleName. L'application répond au sujet \textit{Medical Appointment App}, qui consiste à réaliser une solution mobile permettant la prise de rendez-vous, la gestion des médecins et des patients, les notifications, l'affichage cartographique et les rappels automatiques.
+
+Le projet a été réalisé avec Flutter pour l'interface mobile et Firebase pour les services backend, notamment l'authentification, Cloud Firestore et la gestion des données. L'application distingue deux profils principaux : le patient et le médecin. Le patient peut rechercher un médecin, consulter les profils, demander un rendez-vous, visualiser ses rendez-vous, accéder à une carte et recevoir des rappels. Le médecin dispose d'un espace séparé lui permettant de consulter les demandes de rendez-vous, gérer son planning, suivre les patients et mettre à jour son profil.
+
+L'objectif principal de CareNova est de proposer une expérience claire, moderne et fiable, tout en respectant les exigences pédagogiques du module : interface utilisateur moderne, navigation, gestion des données, Firebase, architecture propre et expérience utilisateur. Le rapport présente le contexte du projet, l'analyse des besoins, la conception UML, l'architecture technique, les choix technologiques, les fonctionnalités réalisées, les difficultés rencontrées et les perspectives d'amélioration.
+
+\textbf{Mots clés :} Flutter, Firebase, Cloud Firestore, authentification, réservation médicale, rendez-vous, patient, médecin, notifications, carte, application mobile.
+
+% =========================================================
+% Table des matières
+% =========================================================
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+
+% =========================================================
+% Chapitre I
+% =========================================================
+\chapter{Introduction générale}
+
+\section{Contexte du projet}
+
+Le développement mobile occupe aujourd'hui une place essentielle dans la transformation numérique des services. Les applications mobiles permettent d'accéder rapidement à des services utiles, de simplifier les démarches quotidiennes et d'améliorer la communication entre les utilisateurs et les organisations. Dans le domaine médical, cette transformation est particulièrement importante, car la prise de rendez-vous reste souvent liée à des appels téléphoniques, des déplacements ou des files d'attente.
+
+CareNova s'inscrit dans ce contexte. Il s'agit d'une application mobile destinée à faciliter la relation entre patients et médecins. Elle permet au patient de rechercher un médecin, consulter ses informations, choisir un créneau, demander un rendez-vous et recevoir des rappels. Elle permet également au médecin de consulter les demandes, accepter ou refuser un rendez-vous, suivre son agenda et gérer son profil.
+
+Le projet a été réalisé dans le cadre du module \moduleName, filière \filiere. Il vise à mettre en pratique les compétences acquises durant le semestre en développement mobile, conception d'interfaces, navigation, gestion des données, intégration Firebase, authentification et structuration d'un projet Flutter.
+
+\section{Problématique}
+
+La gestion traditionnelle des rendez-vous médicaux peut être source de plusieurs difficultés : manque de visibilité sur les disponibilités, absence de rappel automatique, difficulté à trouver rapidement un médecin, perte d'informations et manque de séparation entre les besoins du patient et ceux du médecin. Ces problèmes peuvent entraîner des retards, des annulations, des oublis et une mauvaise expérience pour les deux parties.
+
+La problématique principale peut donc être formulée ainsi :
+
+\begin{quote}
+\textit{Comment concevoir une application mobile moderne, intuitive et fonctionnelle permettant de simplifier la réservation médicale, tout en distinguant clairement les besoins des patients et des médecins ?}
+\end{quote}
+
+CareNova répond à cette problématique en proposant une application organisée autour de deux espaces distincts : un espace patient orienté recherche et réservation, et un espace médecin orienté gestion des demandes et suivi des patients.
+
+\section{Objectifs du projet}
+
+Les objectifs principaux du projet sont les suivants :
+
+\begin{itemize}[label=\textcolor{careTeal}{\ding{51}}]
+    \item Développer une application mobile fonctionnelle avec Flutter.
+    \item Mettre en place une authentification par email/mot de passe et Google Sign-In.
+    \item Utiliser Firebase Authentication pour la gestion des comptes.
+    \item Utiliser Cloud Firestore pour stocker les utilisateurs, médecins, patients et rendez-vous.
+    \item Distinguer les interfaces patient et médecin selon le rôle de l'utilisateur.
+    \item Permettre la prise de rendez-vous avec choix de date, créneau, type de consultation et motif.
+    \item Permettre au médecin de consulter et gérer les demandes de rendez-vous.
+    \item Ajouter une interface de notifications et rappels automatiques.
+    \item Ajouter une carte personnalisée pour localiser les cliniques et ouvrir l'itinéraire.
+    \item Produire une interface moderne, claire et cohérente avec l'identité visuelle CareNova.
+\end{itemize}
+
+\section{Méthodologie adoptée}
+
+La réalisation du projet a suivi une démarche progressive. Dans un premier temps, les besoins fonctionnels ont été identifiés à partir du sujet proposé. Ensuite, une phase de conception a permis de définir les acteurs, les cas d'utilisation, les classes principales et l'architecture technique. Après cela, l'interface utilisateur a été conçue autour d'un style premium, minimaliste et médical.
+
+La phase de développement s'est concentrée sur l'intégration Flutter/Firebase, la navigation entre écrans, l'authentification, la distinction des rôles, la réservation de rendez-vous et la gestion des données. Enfin, plusieurs tests ont été réalisés sur émulateur pour corriger les problèmes d'affichage, les erreurs de configuration Firebase et les débordements visuels.
+
+% =========================================================
+% Chapitre II
+% =========================================================
+\chapter{Analyse des besoins}
+
+\section{Acteurs du système}
+
+L'application CareNova repose sur plusieurs acteurs qui interagissent avec le système. Les deux acteurs principaux sont le patient et le médecin. D'autres services secondaires interviennent pour la notification, la cartographie et l'administration.
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{tableSoft}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.5cm}X}
+\rowcolor{tableHead}
+\color{white}Acteur & \color{white}Rôle dans le système \\
+Patient & Utilisateur principal qui recherche un médecin, consulte les profils, demande un rendez-vous, suit ses rendez-vous et reçoit des rappels. \\
+Médecin & Utilisateur professionnel qui reçoit les demandes, gère son agenda, accepte ou refuse les rendez-vous et consulte la liste de ses patients. \\
+Administrateur & Acteur de supervision pouvant gérer les utilisateurs et assurer le suivi global de la plateforme. \\
+Service de notification & Service responsable de l'envoi des confirmations, alertes et rappels automatiques. \\
+Service de cartographie & Service utilisé pour afficher une localisation ou ouvrir un itinéraire externe. \\
+\end{tabularx}
+\caption{Acteurs principaux et secondaires de CareNova}
+\end{table}
+
+\section{Besoins fonctionnels}
+
+Les besoins fonctionnels décrivent ce que l'application doit permettre de faire. Ils sont regroupés selon les deux rôles principaux.
+
+\subsection{Fonctionnalités du patient}
+
+Le patient doit pouvoir :
+
+\begin{itemize}[label=--]
+    \item créer un compte et se connecter ;
+    \item se connecter avec Google ;
+    \item rechercher un médecin selon la spécialité ;
+    \item consulter les médecins recommandés ;
+    \item afficher les détails d'un médecin ;
+    \item sélectionner une date et un créneau horaire ;
+    \item demander un rendez-vous en indiquant le motif ;
+    \item consulter les rendez-vous à venir, terminés ou annulés ;
+    \item ouvrir une carte des cliniques ;
+    \item recevoir des notifications et rappels ;
+    \item gérer son profil.
+\end{itemize}
+
+\subsection{Fonctionnalités du médecin}
+
+Le médecin doit pouvoir :
+
+\begin{itemize}[label=--]
+    \item créer un compte avec le rôle médecin ;
+    \item accéder à un tableau de bord spécifique ;
+    \item consulter les demandes de rendez-vous ;
+    \item accepter, refuser ou marquer un rendez-vous comme terminé ;
+    \item consulter son planning ;
+    \item consulter les patients ayant réservé ;
+    \item modifier son profil professionnel ;
+    \item recevoir des notifications liées aux demandes.
+\end{itemize}
+
+\section{Besoins non fonctionnels}
+
+Les besoins non fonctionnels concernent la qualité du système. Pour CareNova, ils sont essentiels car l'application traite un service médical où la clarté et la fiabilité sont prioritaires.
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{tableSoft}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{4cm}X}
+\rowcolor{tableHead}
+\color{white}Besoin & \color{white}Description \\
+Ergonomie & Interface claire, lisible et adaptée aux écrans mobiles. \\
+Sécurité & Authentification Firebase et séparation des comptes par rôle. \\
+Fiabilité & Gestion des erreurs et affichage de messages compréhensibles. \\
+Performance & Navigation fluide et chargement optimisé des listes. \\
+Maintenabilité & Organisation du code en services, écrans, widgets et modèles. \\
+Extensibilité & Possibilité d'ajouter de nouvelles spécialités, cliniques et notifications. \\
+Accessibilité & Couleurs sobres, textes lisibles et boutons suffisamment grands. \\
+\end{tabularx}
+\caption{Besoins non fonctionnels de l'application}
+\end{table}
+
+\section{Périmètre du projet}
+
+Le périmètre du projet couvre une application mobile Android développée avec Flutter. La solution comprend l'authentification, l'inscription, la séparation patient/médecin, la consultation des médecins, la réservation, les notifications locales, une carte personnalisée et les écrans principaux de gestion.
+
+Certaines fonctionnalités avancées restent toutefois proposées comme perspectives : paiement en ligne, visioconférence réelle, synchronisation complète avec calendrier externe, messagerie temps réel et géolocalisation précise avec API cartographique complète.
+
+% =========================================================
+% Chapitre III
+% =========================================================
+\chapter{Conception UML et modélisation}
+
+\section{Diagramme de cas d'utilisation}
+
+Le diagramme de cas d'utilisation permet de représenter les interactions entre les acteurs et le système. Dans CareNova, les acteurs principaux sont le patient et le médecin. Le patient utilise principalement l'application pour rechercher un médecin et demander un rendez-vous. Le médecin utilise l'application pour gérer les demandes, ses disponibilités et ses patients.
+
+\safeimage{0.98\textwidth}{images/usecase_diagram.png}{Diagramme de cas d'utilisation de l'application CareNova}
+
+Ce diagramme montre que la fonctionnalité de prise de rendez-vous dépend de plusieurs sous-actions : consultation du profil du médecin, choix du créneau, confirmation et rappel automatique. Les services secondaires interviennent pour les notifications et la cartographie.
+
+\section{Diagramme de classes}
+
+Le diagramme de classes présente les principales entités utilisées dans le système. Il met en évidence les relations entre \textit{Utilisateur}, \textit{Patient}, \textit{Médecin}, \textit{RendezVous}, \textit{Notification}, \textit{Clinique}, \textit{Localisation} et \textit{Carte}.
+
+\safeimage{0.98\textwidth}{images/class_diagram.png}{Diagramme de classes de CareNova}
+
+Dans cette modélisation, \textit{Patient} et \textit{Médecin} héritent de \textit{Utilisateur}. Un patient peut avoir plusieurs rendez-vous et un médecin peut recevoir plusieurs rendez-vous. Les notifications sont associées aux rendez-vous pour assurer les confirmations et les rappels automatiques.
+
+\section{Diagramme de séquence : prise de rendez-vous}
+
+Le diagramme suivant illustre le scénario principal de réservation. Il représente l'enchaînement entre le patient, l'application Flutter, le service de réservation, Cloud Firestore et le service de notifications.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[font=\small, node distance=1.2cm]
+\tikzstyle{actor}=[draw, rounded corners, fill=careSoft, minimum width=2.5cm, minimum height=0.8cm]
+\tikzstyle{lifeline}=[dashed, gray]
+\tikzstyle{msg}=[-{Latex[length=2.5mm]}, thick, careTeal]
+
+\node[actor] (patient) {Patient};
+\node[actor, right=1.5cm of patient] (app) {App Flutter};
+\node[actor, right=1.5cm of app] (booking) {Booking Service};
+\node[actor, right=1.5cm of booking] (db) {Cloud Firestore};
+\node[actor, right=1.5cm of db] (notif) {Notifications};
+
+\foreach \n in {patient,app,booking,db,notif}{\draw[lifeline] (\n.south) -- ++(0,-7.2cm);}
+
+\draw[msg] ([yshift=-1.0cm]patient.south) -- node[above]{Choisir médecin} ([yshift=-1.0cm]app.south);
+\draw[msg] ([yshift=-2.0cm]app.south) -- node[above]{Envoyer date, heure, motif} ([yshift=-2.0cm]booking.south);
+\draw[msg] ([yshift=-3.0cm]booking.south) -- node[above]{Créer rendez-vous} ([yshift=-3.0cm]db.south);
+\draw[msg] ([yshift=-4.0cm]db.south) -- node[above]{Confirmation} ([yshift=-4.0cm]booking.south);
+\draw[msg] ([yshift=-5.0cm]booking.south) -- node[above]{Programmer rappel} ([yshift=-5.0cm]notif.south);
+\draw[msg] ([yshift=-6.0cm]booking.south) -- node[above]{Afficher confirmation} ([yshift=-6.0cm]app.south);
+\draw[msg] ([yshift=-7.0cm]app.south) -- node[above]{Détails du RDV} ([yshift=-7.0cm]patient.south);
+\end{tikzpicture}%
+}
+\caption{Diagramme de séquence simplifié de la réservation d'un rendez-vous}
+\end{figure}
+
+\section{Flux d'authentification et routage par rôle}
+
+CareNova distingue le patient et le médecin à partir du champ \texttt{role} stocké dans Firestore. Après l'authentification, l'application consulte le document utilisateur afin de décider l'interface à afficher.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[node distance=1.1cm, font=\small]
+\tikzstyle{step}=[draw, rounded corners=8pt, fill=careIvory, minimum width=3.3cm, minimum height=1cm, align=center, blur shadow={shadow blur steps=3}]
+\tikzstyle{decision}=[diamond, draw, fill=careSoft, minimum width=2.8cm, minimum height=1.5cm, align=center]
+\tikzstyle{arrow}=[-{Latex[length=2.5mm]}, thick, careTeal]
+
+\node[step] (login) {Connexion\nEmail ou Google};
+\node[step, right=1.2cm of login] (auth) {Firebase Auth\nvalide l'utilisateur};
+\node[step, right=1.2cm of auth] (role) {Lecture du rôle\ndans Firestore};
+\node[decision, below=1.2cm of role] (dec) {Rôle ?};
+\node[step, left=1.4cm of dec] (patient) {PatientShell\nInterface patient};
+\node[step, right=1.4cm of dec] (doctor) {DoctorShell\nInterface médecin};
+
+\draw[arrow] (login) -- (auth);
+\draw[arrow] (auth) -- (role);
+\draw[arrow] (role) -- (dec);
+\draw[arrow] (dec) -- node[above]{patient} (patient);
+\draw[arrow] (dec) -- node[above]{doctor} (doctor);
+\end{tikzpicture}%
+}
+\caption{Flux de connexion et séparation des interfaces selon le rôle}
+\end{figure}
+
+% =========================================================
+% Chapitre IV
+% =========================================================
+\chapter{Architecture technique}
+
+\section{Vue d'ensemble}
+
+L'architecture de CareNova est organisée autour de trois couches principales : la couche utilisateur, la couche de traitement et la couche données/infrastructure. Cette séparation permet de garder une application claire, évolutive et plus facile à maintenir.
+
+\safeimage{0.98\textwidth}{images/technical_architecture.png}{Architecture technique de l'application CareNova}
+
+\section{Description des couches}
+
+\subsection{Couche utilisateur}
+
+La couche utilisateur regroupe les écrans visibles par le patient et le médecin. Elle comprend les interfaces d'authentification, les tableaux de bord, les listes de médecins, la réservation, les rendez-vous, la carte, les notifications et les profils. Elle est développée avec Flutter et utilise des widgets réutilisables pour garder une cohérence visuelle.
+
+\subsection{Couche de traitement}
+
+La couche de traitement contient la logique métier de l'application. Elle gère le routage par rôle, la création des rendez-vous, les services liés aux médecins et patients, la gestion des notifications, l'état hors ligne et les actions sur les demandes de rendez-vous. Cette couche sert d'intermédiaire entre l'interface et les données.
+
+\subsection{Couche données et infrastructure}
+
+La couche données repose principalement sur Firebase. Firebase Authentication assure la connexion des utilisateurs. Cloud Firestore stocke les profils, les médecins, les patients, les rendez-vous et les notifications. SharedPreferences est utilisé pour conserver certaines informations locales, comme le rôle en cache. Les notifications locales sont utilisées pour les rappels.
+
+\section{Structure logique du projet Flutter}
+
+Le code est organisé autour de dossiers représentant les fonctionnalités principales. Cette organisation facilite la maintenance et permet de séparer les responsabilités.
+
+\begin{lstlisting}[language=bash,caption={Structure simplifiée du projet CareNova}]
+lib/
+  main.dart
+  app.dart
+  core/
+    services/
+      auth_service.dart
+      notification_service.dart
+    theme/
+      app_colors.dart
+      app_text_styles.dart
+    widgets/
+      primary_button.dart
+      app_text_field.dart
+  features/
+    auth/
+      login_screen.dart
+      register_screen.dart
+      auth_gate.dart
+    patient/
+      patient_shell.dart
+      patient_home_screen.dart
+      doctors_screen.dart
+      doctor_details_screen.dart
+    doctor/
+      doctor_shell.dart
+      doctor_dashboard_screen.dart
+      doctor_requests_screen.dart
+      doctor_patients_screen.dart
+    appointments/
+      appointment_booking_screen.dart
+      appointments_screen.dart
+      booking_confirmation_screen.dart
+    maps/
+      map_screen.dart
+    notifications/
+      notifications_screen.dart
+\end{lstlisting}
+
+\section{Modèle de données Firestore}
+
+La base de données Cloud Firestore est organisée en collections simples. Chaque collection représente une entité importante du système.
+
+\begin{table}[H]
+\centering
+\rowcolors{2}{tableSoft}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.5cm}X}
+\rowcolor{tableHead}
+\color{white}Collection & \color{white}Description \\
+users & Stocke les informations communes à tous les utilisateurs, y compris le rôle. \\
+patients & Stocke les informations spécifiques aux patients. \\
+doctors & Stocke les profils professionnels des médecins : spécialité, clinique, tarif, disponibilité. \\
+appointments & Stocke les demandes de rendez-vous, dates, heures, statuts et motifs. \\
+notifications & Stocke les notifications ou rappels liés aux rendez-vous. \\
+\end{tabularx}
+\caption{Collections principales de Firestore}
+\end{table}
+
+\section{Sécurité et séparation des rôles}
+
+La séparation des rôles est un élément central de CareNova. Lorsqu'un utilisateur se connecte, l'application lit son rôle depuis Firestore. Si le rôle est \texttt{patient}, l'utilisateur est dirigé vers l'interface patient. Si le rôle est \texttt{doctor}, il est dirigé vers l'interface médecin. Cette logique évite qu'un médecin voie inutilement l'écran de recherche des médecins, et permet de proposer une expérience adaptée à chaque profil.
+
+% =========================================================
+% Chapitre V
+% =========================================================
+\chapter{Choix technologiques}
+
+\section{Flutter}
+
+Flutter a été choisi pour développer l'application mobile car il permet de créer rapidement des interfaces modernes, fluides et adaptées aux écrans Android. Il offre une architecture basée sur les widgets, ce qui facilite la réutilisation des composants d'interface comme les boutons, les champs de saisie, les cartes de médecins et les éléments de navigation.
+
+\section{Dart}
+
+Dart est le langage utilisé avec Flutter. Il permet une programmation claire, structurée et adaptée aux applications mobiles. Dans CareNova, Dart est utilisé pour gérer les écrans, les services Firebase, les contrôleurs de formulaire, les états de chargement, les validations et la navigation.
+
+\section{Firebase Authentication}
+
+Firebase Authentication est utilisé pour gérer la création de comptes et la connexion. L'application prend en charge l'authentification par email/mot de passe ainsi que la connexion Google.
+
+\safeimage{0.92\textwidth}{images/firebase_auth.png}{Configuration Firebase Authentication du projet}
+
+\section{Cloud Firestore}
+
+Cloud Firestore est utilisé comme base de données NoSQL. Il stocke les utilisateurs, les médecins, les patients, les rendez-vous et les notifications. Son intégration avec Flutter facilite la synchronisation des données et la mise à jour des interfaces.
+
+\safeimage{0.92\textwidth}{images/firestore.png}{Base de données Cloud Firestore}
+
+\section{Cartographie et itinéraire}
+
+CareNova propose un écran de carte personnalisé permettant d'afficher les cliniques et médecins disponibles. Pour éviter une dépendance forte à une API payante, l'application peut ouvrir un itinéraire externe via navigateur ou application de cartographie. L'image suivante documente la partie liée à l'environnement cartographique du projet.
+
+\safeimage{0.92\textwidth}{images/maps_sdk.png}{Configuration liée aux services de cartographie}
+
+\section{Notifications locales}
+
+Les notifications locales sont utilisées pour représenter les rappels automatiques. Elles permettent d'alerter l'utilisateur avant un rendez-vous, ou de lui signaler une confirmation ou une mise à jour de statut.
+
+\section{SharedPreferences}
+
+SharedPreferences est utilisé pour stocker localement certaines informations légères, comme l'état d'onboarding ou le rôle en cache. Cette solution améliore la résilience de l'application lorsque Firestore est temporairement indisponible.
+
+% =========================================================
+% Chapitre VI
+% =========================================================
+\chapter{Conception de l'interface utilisateur}
+
+\section{Identité visuelle}
+
+L'interface de CareNova adopte un style premium, calme et médical. La palette repose sur un fond ivoire, un texte bleu nuit et des accents vert/teal. Ce choix permet d'éviter l'aspect trop froid d'une interface médicale traditionnelle tout en gardant une impression de confiance et de sérieux.
+
+Les composants principaux utilisent des cartes arrondies, des espacements généreux, des icônes simples et une hiérarchie typographique claire. L'objectif est de rendre l'application compréhensible rapidement, même pour un utilisateur non technique.
+
+\section{Écran de lancement}
+
+L'écran de lancement présente le logo CareNova avec une animation de chargement minimaliste. Il sert à introduire l'identité de l'application avant de diriger l'utilisateur vers l'onboarding ou l'authentification.
+
+\safeimage{0.42\textwidth}{images/splash_screen.png}{Écran de lancement de CareNova}
+
+\section{Onboarding}
+
+L'onboarding explique les avantages principaux de l'application : trouver le bon médecin, réserver rapidement et recevoir des rappels. Les écrans sont conçus avec une esthétique claire et rassurante.
+
+\threescreens{images/step1.png}{Trouver un médecin}{images/stepp2.png}{Réserver rapidement}{images/step3.png}{Recevoir des rappels}
+
+\section{Authentification}
+
+L'authentification comprend deux écrans principaux : connexion et inscription. L'inscription permet de choisir le rôle patient ou médecin. Ce choix influence ensuite le routage vers l'interface correspondante.
+
+\twoscreens{images/login.png}{Écran de connexion}{images/register.png}{Écran d'inscription}
+
+% =========================================================
+% Chapitre VII
+% =========================================================
+\chapter{Espace patient}
+
+\section{Tableau de bord patient}
+
+Le tableau de bord patient constitue l'écran principal après connexion. Il contient un message d'accueil, une barre de recherche, des spécialités, les rendez-vous à venir, les médecins recommandés et les cliniques proches.
+
+\safeimage{0.43\textwidth}{images/home_cl.png}{Accueil patient}
+
+\section{Recherche et consultation des médecins}
+
+L'écran de recherche permet au patient de filtrer les médecins selon leur spécialité et leur disponibilité. Chaque carte affiche les informations essentielles : nom, spécialité, expérience, localisation, tarif et prochain créneau.
+
+\safeimage{0.43\textwidth}{images/doctors_cl.png}{Liste des médecins côté patient}
+
+\section{Réservation d'un rendez-vous}
+
+Le patient peut sélectionner un médecin, une date, un créneau horaire, un type de consultation et indiquer le motif de visite. Le rendez-vous est ensuite enregistré dans Firestore avec le statut \texttt{pending}.
+
+\safeimage{0.43\textwidth}{images/book_cl.png}{Écran de réservation d'un rendez-vous}
+
+\section{Confirmation de réservation}
+
+Après la création du rendez-vous, l'application affiche une confirmation avec les détails essentiels : médecin, date, heure, type de consultation et localisation.
+
+\safeimage{0.43\textwidth}{images/confirm_book_cl.png}{Confirmation de réservation}
+
+\section{Gestion des rendez-vous côté patient}
+
+L'écran des rendez-vous permet au patient de consulter les rendez-vous à venir, terminés ou annulés. Il peut également suivre le statut de sa demande après l'action du médecin.
+
+\safeimage{0.43\textwidth}{images/appointments_cl.png}{Rendez-vous côté patient}
+
+\section{Carte et cliniques proches}
+
+La carte affiche les cliniques et médecins disponibles sous forme de repères visuels. Elle permet également d'ouvrir un itinéraire externe. Cette solution répond au besoin de cartographie tout en gardant une intégration légère.
+
+\safeimage{0.43\textwidth}{images/map_cl.png}{Carte personnalisée et cliniques proches}
+
+\section{Profil patient}
+
+Le profil patient rassemble les informations personnelles, les préférences, l'historique et l'accès à la déconnexion.
+
+\safeimage{0.43\textwidth}{images/profile_cl.png}{Profil patient}
+
+% =========================================================
+% Chapitre VIII
+% =========================================================
+\chapter{Espace médecin}
+
+\section{Tableau de bord médecin}
+
+L'espace médecin est séparé de l'espace patient. Un médecin n'a pas besoin de rechercher d'autres médecins ; il doit plutôt gérer ses demandes, son planning et ses patients. Le tableau de bord affiche donc des indicateurs utiles au médecin.
+
+\safeimage{0.43\textwidth}{images/dashboard_doc.png}{Tableau de bord médecin}
+
+\section{Planning du médecin}
+
+Le planning permet au médecin de visualiser les rendez-vous prévus et d'organiser ses disponibilités. Cette fonctionnalité répond au besoin de gestion des rendez-vous côté médecin.
+
+\safeimage{0.43\textwidth}{images/schedule_doc.png}{Planning du médecin}
+
+\section{Demandes de rendez-vous}
+
+Les demandes de rendez-vous permettent au médecin de consulter les réservations en attente et de les accepter ou les refuser. Lorsqu'un patient demande un rendez-vous, la demande apparaît dans cette interface avec le motif et les détails.
+
+\safeimage{0.43\textwidth}{images/requests_doc.png}{Demandes de rendez-vous côté médecin}
+
+\section{Liste des patients}
+
+La liste des patients affiche les personnes ayant réservé avec le médecin. Elle permet de suivre rapidement les patients associés aux rendez-vous.
+
+\safeimage{0.43\textwidth}{images/patients_doc.png}{Liste des patients du médecin}
+
+\section{Profil médecin}
+
+Le profil médecin contient les informations professionnelles : spécialité, clinique, localisation, tarif de consultation et disponibilité. Ces informations sont utilisées dans la liste des médecins côté patient.
+
+\safeimage{0.43\textwidth}{images/profile_doc.png}{Profil médecin}
+
+% =========================================================
+% Chapitre IX
+% =========================================================
+\chapter{Fonctionnalités principales réalisées}
+
+\section{Authentification et création de compte}
+
+CareNova permet de créer un compte via email/mot de passe et de se connecter avec Google. Lors de l'inscription, l'utilisateur choisit son rôle : patient ou médecin. Cette information est enregistrée dans Firestore et utilisée pour diriger l'utilisateur vers l'interface appropriée.
+
+\section{Gestion des rôles}
+
+La gestion des rôles est essentielle pour éviter de proposer les mêmes écrans à tous les utilisateurs. Un patient accède à la recherche de médecins, à la réservation et au suivi de ses rendez-vous. Un médecin accède à son tableau de bord, ses demandes, son planning et ses patients.
+
+\section{Recherche des médecins}
+
+Le patient peut consulter une liste de médecins avec les informations principales. Les spécialités peuvent être filtrées par chips, et chaque carte permet de déclencher la réservation.
+
+\section{Prise de rendez-vous}
+
+La réservation repose sur un formulaire structuré. Le patient choisit la date, l'heure, le type de consultation et saisit le motif de la visite. Les informations sont enregistrées dans la collection \texttt{appointments}. Le statut initial est \texttt{pending}, ce qui permet au médecin de traiter la demande.
+
+\section{Gestion des demandes côté médecin}
+
+Le médecin consulte les demandes reçues. Il peut accepter, refuser ou marquer une consultation comme terminée. Cette logique permet une interaction claire entre patient et médecin.
+
+\section{Notifications et rappels}
+
+L'application inclut une interface de notifications et un service de rappels. Les notifications sont utilisées pour les confirmations, les demandes et les rappels automatiques. Même si les notifications push complètes peuvent nécessiter une configuration plus avancée, la structure est prête pour une extension future.
+
+\section{Carte et itinéraire}
+
+La carte personnalisée présente les cliniques et médecins disponibles. Le bouton \textit{Get Directions} permet d'ouvrir une recherche externe d'itinéraire. Cette solution est adaptée à un projet académique, car elle évite la dépendance à un service payant tout en répondant au besoin de cartographie.
+
+% =========================================================
+% Chapitre X
+% =========================================================
+\chapter{Réalisation technique}
+
+\section{Navigation}
+
+La navigation est centralisée afin de rendre les écrans facilement accessibles. Les routes principales concernent l'authentification, l'espace patient, l'espace médecin, les détails du médecin, la réservation, la confirmation, les rendez-vous, la carte et les notifications.
+
+\begin{lstlisting}[language=Dart,caption={Exemple simplifié de routes nommées}]
+routes: {
+  '/login': (_) => const LoginScreen(),
+  '/register': (_) => const RegisterScreen(),
+  '/patient-shell': (_) => const PatientShell(),
+  '/doctor-shell': (_) => const DoctorShell(),
+  '/patient-doctors': (_) => const DoctorsScreen(),
+  '/appointments': (_) => const AppointmentsScreen(),
+  '/map': (_) => const MapScreen(),
+}
+\end{lstlisting}
+
+\section{Service d'authentification}
+
+Le service d'authentification centralise les opérations liées à Firebase Auth : connexion, inscription, connexion Google, réinitialisation du mot de passe et déconnexion. Cette séparation permet d'éviter de mettre directement la logique Firebase dans les écrans.
+
+\section{Service de notifications}
+
+Le service de notifications initialise les rappels locaux et prépare la planification des notifications liées aux rendez-vous. Il contient des protections pour éviter les erreurs lorsque l'émulateur ne supporte pas certaines fonctionnalités.
+
+\section{Gestion des erreurs}
+
+Plusieurs erreurs ont été rencontrées pendant le développement, notamment les débordements d'interface Flutter, la configuration Firebase, la génération de \texttt{firebase\_options.dart}, les règles Firestore et l'activation de la base Firestore. Ces erreurs ont été corrigées progressivement en ajoutant des validations, des messages utilisateur et des vérifications de contexte \texttt{mounted} dans les méthodes asynchrones.
+
+\section{Compilation et test sur émulateur}
+
+Le projet a été testé avec les commandes Flutter classiques :
+
+\begin{lstlisting}[language=bash,caption={Commandes de test et d'exécution}]
+flutter clean
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+\end{lstlisting}
+
+Les tests ont permis de vérifier la compilation, l'absence d'erreurs bloquantes, l'initialisation Firebase, l'affichage des écrans et le comportement général de l'application.
+
+% =========================================================
+% Chapitre XI
+% =========================================================
+\chapter{Tests et validation}
+
+\section{Stratégie de test}
+
+Les tests réalisés se concentrent sur trois niveaux : tests de compilation, tests d'affichage et tests fonctionnels sur émulateur. L'objectif est de s'assurer que l'application se lance correctement, que les écrans ne présentent pas de débordements et que les principales actions utilisateur fonctionnent.
+
+\section{Cas de test principaux}
+
+\begin{longtable}{>{\bfseries}p{4cm}p{5.5cm}p{4.5cm}}
+\toprule
+Cas de test & Action réalisée & Résultat attendu \\
+\midrule
+Connexion email & Entrer email et mot de passe valides & Accès à l'interface selon le rôle \\
+Connexion Google & Utiliser Google Sign-In & Création/lecture du profil utilisateur \\
+Inscription patient & Choisir rôle patient & Création d'un document patient \\
+Inscription médecin & Choisir rôle médecin & Création d'un profil médecin \\
+Recherche médecin & Ouvrir la liste des médecins & Affichage des médecins disponibles \\
+Réservation & Saisir motif et choisir créneau & Création d'un rendez-vous pending \\
+Demandes médecin & Ouvrir l'écran Requests & Affichage des demandes reçues \\
+Carte & Ouvrir l'écran Map & Affichage de la carte personnalisée et des cliniques \\
+Notifications & Ouvrir l'écran Notifications & Affichage des rappels et paramètres \\
+\bottomrule
+\caption{Cas de test fonctionnels principaux}
+\end{longtable}
+
+\section{Validation de l'interface}
+
+Plusieurs corrections ont été nécessaires pour supprimer les avertissements visuels de Flutter liés aux débordements. Les lignes contenant des textes longs et des boutons ont été réorganisées afin d'éviter les \textit{RenderFlex overflow}. Les listes horizontales de spécialités ont également été rendues défilables lorsque l'espace était limité.
+
+\section{Validation Firebase}
+
+La validation Firebase a porté sur trois éléments : Firebase Authentication, Cloud Firestore et les règles de sécurité. L'application affiche correctement les utilisateurs créés et utilise Firestore pour les données de rendez-vous et les profils.
+
+% =========================================================
+% Chapitre XII
+% =========================================================
+\chapter{Difficultés rencontrées}
+
+\section{Gestion des interfaces adaptatives}
+
+La première difficulté a été l'adaptation de l'interface aux différentes tailles d'écran. Certaines lignes contenant plusieurs éléments provoquaient des débordements visuels. Ces problèmes ont été résolus en utilisant des vues défilables, des contraintes de largeur, des textes avec ellipse et des organisations en colonnes lorsque nécessaire.
+
+\section{Configuration Firebase}
+
+La configuration Firebase a nécessité plusieurs étapes : création du projet, ajout de l'application Android, ajout du fichier \texttt{google-services.json}, génération de \texttt{firebase\_options.dart}, activation de l'authentification et création de la base Firestore. L'oubli d'une seule étape pouvait provoquer des erreurs au lancement ou après connexion.
+
+\section{Séparation patient et médecin}
+
+Une autre difficulté importante a été la séparation correcte des interfaces. Au début, le patient et le médecin partageaient des écrans similaires. Or, dans une application médicale, un médecin n'a pas besoin de rechercher d'autres médecins ; il doit plutôt gérer ses demandes et ses patients. La solution a donc consisté à mettre en place deux shells de navigation distincts.
+
+\section{Carte sans API payante}
+
+L'intégration d'une carte réelle peut nécessiter une API et une configuration de facturation. Pour rester adaptée au contexte académique, CareNova utilise une carte personnalisée interactive et un lien externe pour l'itinéraire. Cela permet de satisfaire le besoin de cartographie sans ajouter de complexité excessive.
+
+\section{Gestion asynchrone et contexte Flutter}
+
+Certaines actions Firebase sont asynchrones. Il a donc fallu faire attention à ne pas utiliser le \texttt{BuildContext} après la destruction d'un widget. Des vérifications \texttt{mounted} ont été ajoutées afin d'éviter les erreurs lorsque l'écran change pendant une opération.
+
+% =========================================================
+% Chapitre XIII
+% =========================================================
+\chapter{Perspectives d'amélioration}
+
+\section{Notifications push complètes}
+
+Une amélioration future consiste à ajouter Firebase Cloud Messaging pour envoyer des notifications push réelles lorsque le médecin accepte un rendez-vous ou lorsqu'un rappel doit être envoyé.
+
+\section{Paiement en ligne}
+
+L'application pourrait intégrer un module de paiement en ligne pour permettre au patient de payer la consultation directement depuis l'application.
+
+\section{Messagerie patient-médecin}
+
+Une messagerie sécurisée permettrait au patient de communiquer avec la clinique ou le médecin avant la consultation.
+
+\section{Vidéoconsultation}
+
+Le type \textit{Online Video} pourrait être amélioré par une vraie intégration de visioconférence, avec un lien généré automatiquement après validation du rendez-vous.
+
+\section{Carte avancée}
+
+La carte personnalisée peut évoluer vers une intégration cartographique complète, avec géolocalisation, calcul réel des distances et itinéraires dynamiques.
+
+\section{Tableau de bord administrateur}
+
+Un espace administrateur plus complet pourrait permettre de gérer les médecins, spécialités, utilisateurs, cliniques et statistiques de la plateforme.
+
+% =========================================================
+% Conclusion
+% =========================================================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+CareNova est une application mobile de réservation médicale conçue pour répondre à une problématique réelle : simplifier la prise de rendez-vous et améliorer la communication entre patients et médecins. Le projet couvre les principales exigences du sujet : prise de rendez-vous, gestion médecins/patients, notifications, carte et rappels automatiques.
+
+La réalisation du projet a permis de mettre en pratique plusieurs compétences du module \moduleName : développement Flutter, conception d'interfaces modernes, navigation, gestion des données, intégration Firebase, authentification Google, séparation des rôles et test sur émulateur. Le résultat final propose deux expériences distinctes : une interface patient orientée recherche et réservation, et une interface médecin orientée gestion des demandes, planning et patients.
+
+Ce projet nous a également permis de comprendre l'importance de l'architecture logicielle et de l'expérience utilisateur. Une application mobile ne doit pas seulement être fonctionnelle ; elle doit être claire, cohérente, adaptée au rôle de l'utilisateur et suffisamment robuste pour gérer les erreurs. CareNova constitue ainsi une base solide qui peut évoluer vers une solution médicale plus complète avec notifications push, paiement, messagerie et carte avancée.
+
+% =========================================================
+% Bibliographie / Webographie
+% =========================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Bibliographie et webographie}
+
+\bibitem{flutter}
+Flutter Documentation, \textit{Build apps for any screen}, documentation officielle Flutter.
+
+\bibitem{firebase}
+Firebase Documentation, \textit{Firebase Authentication and Cloud Firestore}, documentation officielle Firebase.
+
+\bibitem{dart}
+Dart Documentation, \textit{Dart programming language}, documentation officielle Dart.
+
+\bibitem{material}
+Material Design, \textit{Design guidelines for mobile interfaces}, documentation officielle Google Material Design.
+
+\end{thebibliography}
+
+\end{document}

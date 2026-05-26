@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "679276208084",
+    "project_id": "carenova-43d85",
+    "storage_bucket": "carenova-43d85.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:679276208084:android:75adc0f769799073ccc041",
+        "android_client_info": {
+          "package_name": "com.carenova.carenova"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "679276208084-6qiehpigoiivshthbj6jpmbr1053d82v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.carenova.carenova",
+            "certificate_hash": "5e32c9d05017881ce49cdacfabec6c0dd9583464"
+          }
+        },
+        {
+          "client_id": "679276208084-lql95gdler0kne06bf33r24lq75b15u8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfPFgFZdSbmmSI1hXlbJkgTV3kroHhA2M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "679276208084-lql95gdler0kne06bf33r24lq75b15u8.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "679276208084-ttunddo8ft2smv8lfmhvnnt7njppl1pa.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.carenova.carenova"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
