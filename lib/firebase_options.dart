@@ -3,6 +3,9 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+final String API_KEY = dotenv.env['API_KEY'] ?? 'AIzaSyCfPFgFZdSbmmSI1hXlbJkgTV3kroHhA2M';
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -52,8 +55,8 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCfPFgFZdSbmmSI1hXlbJkgTV3kroHhA2M',
+  static FirebaseOptions get android => FirebaseOptions(
+    apiKey: API_KEY,
     appId: '1:679276208084:android:75adc0f769799073ccc041',
     messagingSenderId: '679276208084',
     projectId: 'carenova-43d85',

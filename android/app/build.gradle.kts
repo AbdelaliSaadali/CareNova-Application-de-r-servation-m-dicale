@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -47,5 +50,34 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+val envFile = File(project.rootDir, "../.env")
+var apiKeyFromEnv = ""
+if (envFile.exists()) {
+    val env = Properties()
+    env.load(envFile.inputStream())
+    apiKeyFromEnv = env.getProperty("API_KEY") ?: ""
+}
+
+// Automatically update google-services.json at build time from the .env key
+tasks.register("injectFirebaseApiKey") {
+    doLast {
+        val jsonFile = file("google-services.json")
+        if (jsonFile.exists() && apiKeyFromEnv.isNotEmpty()) {
+            val content = jsonFile.readText()
+            val updatedContent = content.replace(
+                Regex("\"current_key\":\\s*\"[^\"]*\""),
+                "\"current_key\": \"$apiKeyFromEnv\""
+            )
+            jsonFile.writeText(updatedContent)
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name.startsWith("process") && name.endsWith("GoogleServices")) {
+        dependsOn("injectFirebaseApiKey")
+    }
 }
 
